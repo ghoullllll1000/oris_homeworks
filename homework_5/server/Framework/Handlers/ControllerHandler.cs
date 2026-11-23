@@ -92,13 +92,25 @@ namespace Server.Framework.Handlers
                                 rawValue = request.QueryString[paramName] ?? formData[paramName];
                             }
 
-                            if (rawValue != null)
+                            if (!string.IsNullOrEmpty(rawValue))
                             {
-                                args[i] = Convert.ChangeType(rawValue, param.ParameterType);
+                                try
+                                {
+                                    Type targetType = Nullable.GetUnderlyingType(param.ParameterType) ?? param.ParameterType;
+                                    args[i] = Convert.ChangeType(rawValue, targetType);
+                                }
+                                catch
+                                {
+                                    args[i] = param.ParameterType.IsValueType
+                                        ? Activator.CreateInstance(param.ParameterType)!
+                                        : string.Empty;
+                                }
                             }
                             else
                             {
-                                args[i] = param.ParameterType.IsValueType ? Activator.CreateInstance(param.ParameterType)! : "";
+                                args[i] = param.ParameterType.IsValueType
+                                    ? Activator.CreateInstance(param.ParameterType)!
+                                    : string.Empty;
                             }
                         }
 
@@ -107,33 +119,32 @@ namespace Server.Framework.Handlers
 
                         object? result = targetMethod.Invoke(controllerInstance, args);
 
-                        if (result is IHttpResponseTypeResult obj)
+                        if (result is IHttpResponseTypeResult responseResult)
                         {
-                            var buffer = obj.Execute(context);
+                            var buffer = responseResult.Execute(context);
                             await HttpResponseWriter.WriteBytesAsync(context.Response, buffer);
                         }
-                        else
-                        {
-                            string html = result as string?? "<h1>Метод контроллера выполнен</h1>";
-                            await HttpResponseWriter.WriteHtmlAsync(context.Response, html);
-                        }
-
-                        if (result is string fileName)
+                        else if (result is string fileName)
                         {
                             string filePath = Path.Combine(Directory.GetCurrentDirectory(), "static", fileName);
                             if (File.Exists(filePath))
                             {
                                 byte[] bytes = await File.ReadAllBytesAsync(filePath);
-                                response.ContentType = "text/html; charset=utf-8";
-                                response.ContentLength64 = bytes.Length;
-                                await response.OutputStream.WriteAsync(bytes);
-                                response.Close();
-                                return;
+                                await HttpResponseWriter.WriteBytesAsync(context.Response, bytes, 200);
+                                context.Response.ContentType = "text/html; charset=utf-8";
+                            }
+                            else
+                            {
+                                await HttpResponseWriter.WriteHtmlAsync(context.Response, fileName, 200);
                             }
                         }
+                        else
+                        {
+                            string html = result?.ToString() ?? "<h1>Метод контроллера выполнен</h1>";
+                            await HttpResponseWriter.WriteHtmlAsync(context.Response, html, 200);
+                        }
 
-                        response.StatusCode = 200;
-                        response.Close();
+                        context.Response.Close();
                         return;
                     }
                     else
@@ -163,20 +174,16 @@ namespace Server.Framework.Handlers
         private async Task SendNotFound(HttpListenerResponse response)
         {
             response.StatusCode = 404;
+            response.ContentType = "text/html; charset=utf-8";
 
             string errorFilePath = Path.Combine(Directory.GetCurrentDirectory(), "static", "404.html");
 
             if (File.Exists(errorFilePath))
             {
                 byte[] buffer = await File.ReadAllBytesAsync(errorFilePath);
-                response.ContentType = "text/html; charset=utf-8";
                 response.ContentLength64 = buffer.Length;
-                using Stream output = response.OutputStream;
-
-                await output.WriteAsync(buffer);
-                await output.FlushAsync();
-
-                response.Close();
+                await response.OutputStream.WriteAsync(buffer);
+                await response.OutputStream.FlushAsync();
             }
 
             response.Close();

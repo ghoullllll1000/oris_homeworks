@@ -17,13 +17,9 @@ namespace Server.Framework.HttpResponses
 
         public byte[] Execute(HttpListenerContext context)
         {
-            var json = JsonSerializer.Serialize(_html);
-
-            context.Response.ContentType = "text/html";
-            
-            byte[] buffer = Encoding.UTF8.GetBytes(json); //TODO на подумать 
-
-            return buffer;
+            string html = _html?.ToString() ?? string.Empty;
+            context.Response.ContentType = "text/html; charset=utf-8";
+            return Encoding.UTF8.GetBytes(html);
         }
     }
 }
