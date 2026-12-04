@@ -765,3 +765,16 @@ coverage*[.json, .xml, .info]
 # End of https://www.toptal.com/developers/gitignore/api/dotnetcore,csharp,vs,visualstudiocode,visualstudio
 
 *.slnx
+
+# .NET MAUI
+**/bin/
+**/obj/
+
+# MAUI generated files
+*.appx
+*.appxbundle
+*.appxupload
+*.apk
+*.aab
+*.ipa
+*.dSYM/
