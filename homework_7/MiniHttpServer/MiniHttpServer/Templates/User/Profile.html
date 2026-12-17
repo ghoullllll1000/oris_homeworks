@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль пользователя</title>
+</head>
+
+<body>
+    <h1>Профиль пользователя</h1>
+    <p>Имя: ${Name}</p>
+    <p>Возраст: ${Age}</p>
+    <p>Email: ${Email}</p>
+    <p>Вложенный пользователь: ${User.Name} (${User.Email})</p>
+
+    $if(IsActive)
+    <p>Статус: пользователь активен</p>
+    $else
+    <p>Статус: пользователь неактивен</p>
+    $endif
+
+    <h2>Список пользователей</h2>
+    <ul>
+        $foreach(var user in Users)
+        $if(user.IsActive)
+        <li>${user.Name} — активен</li>
+        $else
+        <li>${user.Name} — неактивен</li>
+        $endif
+        $endfor
+    </ul>
+</body>
+
+</html>
