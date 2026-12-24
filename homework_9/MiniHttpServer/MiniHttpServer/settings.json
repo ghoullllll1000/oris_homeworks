@@ -1,0 +1,16 @@
+{
+  "Server": {
+    "Port": "9999",
+    "Host": "127.0.0.1",
+    "Path": "",
+    "StaticDirectory": "static",
+    "ConnectionString": "Server=localhost,14330;Database=OrisDb;User Id=sa;Password=OrisDb_Pass123!;Encrypt=True;TrustServerCertificate=True;"
+  },
+  "Smtp": {
+    "Host": "smtp.yandex.ru",
+    "Port": 465,
+    "FromAddress": "studymailghoul@yandex.ru",
+    "UserName": "studymailghoul@yandex.ru",
+    "Password": "sjweboolojyqfcgo"
+  }
+}
