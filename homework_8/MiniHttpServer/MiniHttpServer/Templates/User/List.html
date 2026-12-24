@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Список пользователей</title>
+</head>
+
+<body>
+    <h2>Список пользователей</h2>
+    <ul>
+        $foreach(var item in Users)
+        <li>${item.Name}</li>
+        $endfor
+    </ul>
+</body>
+
+</html>
